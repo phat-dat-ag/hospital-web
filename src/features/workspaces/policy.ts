@@ -45,11 +45,13 @@ export const workspaces = {
   },
   cashier: {
     title: 'Thu ngân',
-    description: 'Đối chiếu các khoản thu và quyết toán lượt khám.',
+    description:
+      'Tra cứu lượt khám bằng mã người bệnh và thu tiền khám ban đầu.',
     sections: {
       payments: {
-        title: 'Thanh toán',
-        description: 'Tra cứu lượt khám và đối chiếu các khoản thu.',
+        title: 'Thanh toán khám ban đầu',
+        description:
+          'Kiểm tra biểu giá và ghi nhận thanh toán để cấp số tại các phòng khám.',
       },
     },
   },
@@ -107,11 +109,17 @@ export function resolveWorkspaces(
   role: Role,
   grants: WorkspaceGrants = {},
 ): WorkspaceAccess[] {
-  if (role === roles.admin) return [{ id: 'admin', sections: ['accounts'] }];
+  if (role === roles.admin) {
+    return [{ id: 'admin', sections: ['accounts'] }];
+  }
+
   if (role === roles.doctor && grants.doctorProfile) {
     return [{ id: 'doctor', sections: ['assignments'] }];
   }
-  if (role !== roles.staff) return [];
+
+  if (role !== roles.staff) {
+    return [];
+  }
 
   const access: WorkspaceAccess[] = [
     {
@@ -123,9 +131,11 @@ export function resolveWorkspaces(
   if (grants.cashier) {
     access.push({ id: 'cashier', sections: ['payments'] });
   }
+
   if (grants.pharmacy) {
     access.push({ id: 'pharmacy', sections: ['prescriptions'] });
   }
+
   if (grants.ancillary) {
     access.push({ id: 'ancillary', sections: ['services'] });
   }
