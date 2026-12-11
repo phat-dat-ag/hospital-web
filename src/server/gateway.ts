@@ -25,6 +25,35 @@ const routes = {
 
 const outpatient = '/api/v1/hospital/outpatient';
 
+const adminHospital = '/api/v1/hospital/admin';
+
+export const adminRoutes = {
+  accounts: { method: 'GET', path: '/admin/users' },
+  account: (id: string) => ({ method: 'GET', path: `/admin/users/${id}` }),
+  activation: (id: string) => ({
+    method: 'PATCH',
+    path: `/admin/users/${id}/activation`,
+  }),
+  role: (id: string) => ({ method: 'PATCH', path: `/admin/users/${id}/role` }),
+  access: (id: string) => ({
+    method: 'GET',
+    path: `${adminHospital}/accounts/${id}/access`,
+  }),
+  options: { method: 'GET', path: `${adminHospital}/access-options` },
+  grant: (id: string) => ({
+    method: 'POST',
+    path: `${adminHospital}/accounts/${id}/assignments`,
+  }),
+  revoke: (id: string, assignmentId: string) => ({
+    method: 'DELETE',
+    path: `${adminHospital}/accounts/${id}/assignments/${assignmentId}`,
+  }),
+  link: (id: string) => ({
+    method: 'PUT',
+    path: `${adminHospital}/accounts/${id}/doctor-profile`,
+  }),
+} as const;
+
 export const outpatientRoutes = {
   issue: { method: 'POST', path: `${outpatient}/reception/tickets` },
   callReception: { method: 'POST', path: `${outpatient}/reception/calls` },

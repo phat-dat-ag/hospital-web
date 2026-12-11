@@ -21,6 +21,7 @@ export const registrationRequest = z.object({
   username: z.string().trim().min(3).max(100),
   email: z.email().max(100),
   password: z.string().min(8).max(50),
+  staffApplication: z.boolean(),
 });
 
 const registered = z.object({ isActivated: z.boolean() });

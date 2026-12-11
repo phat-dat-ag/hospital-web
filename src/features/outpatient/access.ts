@@ -16,7 +16,8 @@ type Area =
   | 'payments'
   | 'assignments'
   | 'services'
-  | 'prescriptions';
+  | 'prescriptions'
+  | 'accounts';
 
 type Page<T, Cursor> = { items: T[]; nextCursor?: Cursor | null };
 
@@ -80,6 +81,15 @@ const messages: Record<string, string> = {
   PHARMACY_PRESCRIPTION_INELIGIBLE:
     'Đơn đã thay đổi. Hãy tải lại danh sách và chọn phiên bản đang hiệu lực.',
   PHARMACY_SETTLEMENT_REQUIRED: 'Lượt khám cần được thu ngân quyết toán trước.',
+  ADMIN_ACCESS_CONFLICT:
+    'Quyền hoặc hồ sơ đã thay đổi. Hãy xem lại trạng thái mới.',
+  ADMIN_ACCOUNT_INELIGIBLE:
+    'Cần tài khoản nhân viên đã kích hoạt để cấp quyền nghiệp vụ.',
+  USER_ROLE_CONFLICT: 'Vai trò đã thay đổi. Hãy đối chiếu trạng thái mới.',
+  USER_ROLE_PROTECTED: 'Vai trò quản trị viên được quản lý riêng.',
+  DOCTOR_ACCOUNT_INACTIVE: 'Cần kích hoạt tài khoản bác sĩ trước khi liên kết.',
+  DOCTOR_ACCOUNT_ROLE_INVALID:
+    'Cần gán vai trò bác sĩ cho tài khoản trước khi liên kết.',
 };
 
 function gatewayError(error: GatewayError): WorkError {
@@ -138,6 +148,7 @@ export async function authorizedRead<T>(
     assignments: 'doctor',
     services: 'ancillary',
     prescriptions: 'pharmacy',
+    accounts: 'admin',
   } as const;
   const workspaceId = workspace[area];
   const { access, issues } = await getWorkspaceAccess();

@@ -82,6 +82,7 @@ export async function signUp(
     username: form.get('username'),
     email: form.get('email'),
     password: form.get('password'),
+    staffApplication: form.get('staffApplication') === 'on',
   });
 
   if (!result.success) {

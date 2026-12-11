@@ -100,6 +100,13 @@ export function AuthForm({ registration = false }: { registration?: boolean }) {
         )}
       </div>
 
+      {registration && (
+        <label>
+          <input type="checkbox" name="staffApplication" /> Đăng ký tài khoản
+          nhân viên để quản trị viên xét duyệt
+        </label>
+      )}
+
       {state.error && (
         <p id="form-error" className={errorNotice} role="alert">
           {state.error}
