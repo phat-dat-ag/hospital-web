@@ -2,6 +2,10 @@ import { redirect } from 'next/navigation';
 
 import { lead, panel } from '@/components/ui-styles';
 import { WorkspaceShell } from '@/components/workspace-shell';
+import { initialServiceGrants } from '@/features/clinical/ancillary-actions';
+import { AncillaryWorkbench } from '@/features/clinical/ancillary-workbench';
+import { initialDoctorWorklist } from '@/features/clinical/doctor-actions';
+import { DoctorWorkbench } from '@/features/clinical/doctor-workbench';
 import { CashierWorkbench } from '@/features/outpatient/cashier-workbench';
 import { ReceptionWorkbench } from '@/features/outpatient/reception-workbench';
 import { RoomWorkbench } from '@/features/outpatient/room-workbench';
@@ -53,7 +57,7 @@ export async function WorkspacePage({ id }: { id: string }) {
       <p className={lead}>{workspace.description}</p>
 
       <div className="grid gap-4">
-        {sections.map((section) => (
+        {sections.map(async (section) => (
           <section
             key={section.id}
             id={section.id}
@@ -70,6 +74,10 @@ export async function WorkspacePage({ id }: { id: string }) {
               <RoomWorkbench />
             ) : section.id === 'payments' ? (
               <CashierWorkbench />
+            ) : section.id === 'assignments' ? (
+              <DoctorWorkbench initial={await initialDoctorWorklist()} />
+            ) : section.id === 'services' ? (
+              <AncillaryWorkbench initial={await initialServiceGrants()} />
             ) : (
               <span className="inline-block rounded-[0.4rem] bg-accent-soft px-[0.6rem] py-[0.3rem] text-[0.875rem] font-[650] text-accent">
                 Chức năng sẽ mở ở giai đoạn sau

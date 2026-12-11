@@ -10,7 +10,7 @@ import { getWorkspaceAccess } from '@/server/workspace-access';
 
 import { room, type Result, type WorkError } from './contracts';
 
-type Area = 'intake' | 'rooms' | 'payments';
+type Area = 'intake' | 'rooms' | 'payments' | 'assignments' | 'services';
 
 type Page<T, Cursor> = { items: T[]; nextCursor?: Cursor | null };
 
@@ -35,6 +35,27 @@ const messages: Record<string, string> = {
   OUTPATIENT_QUEUE_CATEGORY:
     'Diện thanh toán không phù hợp với luồng tiếp đón.',
   ENCOUNTER_OPEN_VISIT: 'Người bệnh đã có lượt khám đang mở trong ngày.',
+  ENCOUNTER_SIGNED_ASSESSMENT_REQUIRED:
+    'Cần ký đánh giá lâm sàng trước khi hoàn tất phòng.',
+  ENCOUNTER_PRIMARY_DIAGNOSIS_REQUIRED:
+    'Cần đúng một chẩn đoán chính đang hiệu lực.',
+  ENCOUNTER_CONCLUSION_REQUIRED: 'Cần lưu kết luận riêng của phòng khám.',
+  ANCILLARY_RESULTS_PENDING: 'Còn chỉ định cần xử lý hoặc xác minh kết quả.',
+  ANCILLARY_DEPOSIT_REQUIRED: 'Chỉ định đang chờ thu ngân duyệt.',
+  ANCILLARY_DEPOSIT_AMOUNT:
+    'Số tiền thực thu không phù hợp với số dư và phần người bệnh trả.',
+  ANCILLARY_PATIENT_PAY_UNKNOWN:
+    'Cần xác nhận căn cứ và phần người bệnh trả theo BHYT.',
+  ANCILLARY_STALE_DECISION:
+    'Thông tin tài chính đã thay đổi. Hãy tải lại và đối chiếu trước khi ghi nhận tiền.',
+  PRESCRIPTION_DRAFT_PENDING: 'Cần ký hoặc hủy bản nháp đơn thuốc.',
+  PRESCRIPTION_EMPTY: 'Cần ít nhất một thuốc để ký đơn.',
+  PRESCRIPTION_CONFLICT:
+    'Đơn thuốc đã thay đổi. Hãy tải lại và kiểm tra phiên bản.',
+  OUTPATIENT_REVIEW_STALE:
+    'Dữ liệu đã thay đổi sau khi rà soát. Hãy tải lại bản rà soát trước khi ký.',
+  OUTPATIENT_FINALIZATION_BLOCKED:
+    'Lượt khám còn điều kiện cần xử lý trước khi ký.',
 };
 
 function gatewayError(error: GatewayError): WorkError {
@@ -56,6 +77,7 @@ function gatewayError(error: GatewayError): WorkError {
     message: Object.hasOwn(messages, code) ? messages[code] : fallback,
     reference: requestId,
     uncertain: status >= 500,
+    details: error.details,
   };
 }
 
@@ -69,6 +91,13 @@ export async function authorized<T>(
     return { error: { message: 'Yêu cầu không hợp lệ.' } };
   }
 
+  return authorizedRead(area, operation);
+}
+
+export async function authorizedRead<T>(
+  area: Area,
+  operation: (bearer: string, actor: string) => Promise<T>,
+): Promise<Result<T>> {
   const session = await getSession();
 
   if (!session) {
@@ -77,13 +106,20 @@ export async function authorized<T>(
     };
   }
 
-  const workspace = area === 'payments' ? 'cashier' : 'reception';
+  const workspace = {
+    payments: 'cashier',
+    intake: 'reception',
+    rooms: 'reception',
+    assignments: 'doctor',
+    services: 'ancillary',
+  } as const;
+  const workspaceId = workspace[area];
   const { access, issues } = await getWorkspaceAccess();
   const sections: readonly string[] =
-    access.find(({ id }) => id === workspace)?.sections ?? [];
+    access.find(({ id }) => id === workspaceId)?.sections ?? [];
 
   if (!sections.includes(area)) {
-    const reference = issues[workspace];
+    const reference = issues[workspaceId];
 
     return {
       error: reference

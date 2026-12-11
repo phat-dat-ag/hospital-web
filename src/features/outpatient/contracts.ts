@@ -144,6 +144,7 @@ export type WorkError = {
   message: string;
   reference?: string;
   uncertain?: boolean;
+  details?: { code: string; resourceId?: string }[];
 };
 
 export type Result<T> =
