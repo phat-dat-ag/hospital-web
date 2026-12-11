@@ -1,0 +1,54 @@
+# Hospital Web
+
+Vietnamese Next.js App Router frontend for hospital authentication, a shared Account page and the initial workspace shells. Use Node.js 24 LTS and npm 11 (lockfile v3). The container uses Node.js 24.24.0. [Node.js release schedule](https://nodejs.org/en/about/previous-releases)
+
+## Run on the host
+
+From `hospital-web/`, copy `.env.local.example` to `.env.local` and set `USER_JWT_ISSUER` to the root stack's `JWT_ISSUER`. Set the actual loopback Gateway and User JWKS ports if overridden. Run `npm ci` and `npm run dev`. Open [http://127.0.0.1:3001](http://127.0.0.1:3001). For a host production build, run `npm run build` then `npm start`. Use `npm.cmd` in PowerShell when script execution is disabled.
+
+## Run with Compose
+
+Prepare the [root backend configuration](../README.md#getting-started), then run from the root.
+
+```powershell
+docker compose config --quiet
+docker compose up -d --build --wait hospital-web
+curl.exe -fsS http://127.0.0.1:3001/health
+```
+
+Compose derives the issuer from the root `.env` and uses internal service names as shown in `.env.compose.example`. Override browser origin, published port or upstreams with the root [environment example](../.env.example). The health endpoint validates web configuration and serves as a process probe. Gateway and the backend services supply their own readiness checks.
+
+## Authentication and workspace permissions
+
+User registration creates an active `USER` account with basic access. The form sends only username, email and password, and displays the actual `isActivated` result. User has a private account activation endpoint. It has no employee application, approval state, or role assignment endpoint. Gateway excludes User administration, so the web phase cannot approve employees or assign roles. Inactive accounts use User's login error to receive activation guidance.
+
+| Workspace                       | Backend evidence                                                                                                                     | Phase access                                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Reception and Room Coordination | Explicit User `STAFF` role authorizes Reception. Hospital additionally requires a room-specific operator assignment for room queues. | Reception enabled. Room section gated pending a self-grants endpoint. `GET /rooms` is a catalog of active rooms. |
+| Doctor                          | User `DOCTOR` and a successful Hospital `GET /room-encounters/assigned` with the caller's bearer.                                    | Enabled when Hospital confirms the linked profile. An eligible doctor may have an empty worklist.                |
+| Ancillary Services              | User `STAFF` and at least one active Hospital `GET /ancillary/service-grants` result.                                                | Enabled with a grant. `canVerify` applies per service and future action.                                         |
+| Cashier                         | User `STAFF` and an active cashier assignment.                                                                                       | Gated pending self-discovery. Visit lookup requires a real MRN and visit context.                                |
+| Pharmacy                        | User `STAFF` and an active pharmacy assignment.                                                                                      | Gated pending self-discovery. Visit lookup requires a real MRN and a settled visit.                              |
+| Patient Portal                  | User defines `PATIENT`. Hospital has no authenticated ownership lookup or own-records/history endpoint.                              | Gated pending ownership support.                                                                                 |
+| Administration                  | Explicit User `ADMIN` role.                                                                                                          | Shell enabled. Approval and permission management await Gateway contracts.                                       |
+
+The default is Reception for `STAFF`; Ancillary becomes a switcher option when granted. Doctor and Administration use their respective landing pages. Accounts without a verified workspace go to shared Account. Workspaces and their sections are checked on the server. The catalog contains the UI foundation for all seven workspaces. Disabled sections never enter authorized navigation. See [API and session integration](docs/api-auth.md) for cookie and refresh behavior and backend deactivation limits.
+
+## Frontend page routes
+
+| Current path              | Previous path             | Purpose                                        |
+| ------------------------- | ------------------------- | ---------------------------------------------- |
+| `/register`               | `/dang-ky`                | Account registration                           |
+| `/login`                  | `/dang-nhap`              | Sign in and receive logout feedback            |
+| `/account`                | `/tai-khoan`              | Shared account and session details             |
+| `/access-denied`          | `/khong-co-quyen`         | Protected access-denied page                   |
+| `/work`                   | `/lam-viec`               | Redirect to an authorized workspace or Account |
+| `/workspaces/[workspace]` | `/khong-gian/[workspace]` | Open a workspace by its ID                     |
+
+The previous URLs appear here for migration reference. The workspace path requires a workspace ID. Gateway and backend API paths retain their published contracts.
+
+## Development standards
+
+Start with [AGENTS.md](AGENTS.md), then see [architecture](docs/architecture.md), [TypeScript and Next.js](docs/code-style.md), [API and session integration](docs/api-auth.md), [UI conventions](docs/ui.md) and [review gates](docs/review.md).
+
+The integration contracts are in the [Gateway handoff](../springboot-gateway-api/README.md), [route map](../springboot-gateway-api/src/main/resources/public-routes.txt), [User API guide](../springboot-user-api/README.md) and [Hospital screen handoff](../springboot-hospital-api/docs/API-INDEX.md#outpatient-screen-entry-points).
