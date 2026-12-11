@@ -20,7 +20,7 @@ Compose derives the issuer from the root `.env` and uses internal service names 
 
 ## Authentication and workspace permissions
 
-User registration creates an active `USER` account with basic access. The form sends only username, email and password, and displays the actual `isActivated` result. User has a private account activation endpoint. It has no employee application, approval state, or role assignment endpoint. Gateway excludes User administration, so the web phase cannot approve employees or assign roles. Inactive accounts use User's login error to receive activation guidance.
+User registration creates an active `USER` account with basic access. Selecting staff registration creates an inactive `USER` account for administrator review. The form displays the actual `isActivated` result. User owns activation and role changes. Inactive accounts receive activation guidance at login.
 
 | Workspace                       | Backend evidence                                                                                                                        | Phase access                                                                                      |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -30,7 +30,7 @@ User registration creates an active `USER` account with basic access. The form s
 | Cashier                         | User `STAFF` and `cashier: true` from Hospital `GET /workspace-grants`.                                                                 | Enabled with an active cashier assignment.                                                        |
 | Pharmacy                        | User `STAFF` and `pharmacy: true` from Hospital `GET /workspace-grants`.                                                                | Enabled with an active pharmacy assignment.                                                       |
 | Patient Portal                  | User defines `PATIENT`. Hospital has no authenticated ownership lookup or own-records/history endpoint.                                 | Gated pending ownership support.                                                                  |
-| Administration                  | Explicit User `ADMIN` role.                                                                                                             | Shell enabled. Approval and permission management await Gateway contracts.                        |
+| Administration                  | Explicit User `ADMIN` role with active account checks in User and Hospital.                                                             | Review accounts, activate staff, manage operational access and link existing doctor profiles.     |
 
 Staff land on their first confirmed specialized workspace, with Cashier first, followed by Pharmacy and Ancillary Services. Reception is the staff fallback. The switcher lists all confirmed workspaces. Doctor and Administration use their respective landing pages. Accounts without a verified workspace go to shared Account. The same server policy controls workspace guards, navigation, and sections. An unavailable Hospital lookup hides the affected grants and displays a support reference while keeping independently confirmed access. See [API and session integration](docs/api-auth.md) for cookie and refresh behavior and backend deactivation limits.
 
@@ -60,6 +60,8 @@ Use the Hospital revision that includes `patientName` on managed assignments and
 See the [cashier settlement](../springboot-hospital-api/docs/API15-CASHIER-SETTLEMENT.md) and [pharmacy purchase](../springboot-hospital-api/docs/API16-PHARMACY-PURCHASE.md) contracts.
 
 ## Frontend page routes
+
+At `/workspaces/admin#accounts`, choose the inactive account list to find a new staff registration. Review the current role and activation separately from Hospital permissions. Apply each change after reviewing the account and scope. The screen reloads both services after a write, including an uncertain response. General Reception access follows the existing STAFF role. Scoped grants, and eligible existing doctor profiles, are managed through the [Hospital administration API](../springboot-hospital-api/docs/API17-ADMIN-OPERATIONAL-ACCESS.md). Account review and activation use the [User administration API](../springboot-user-api/README.md#account-review-and-staff-registration).
 
 | Current path              | Previous path             | Purpose                                        |
 | ------------------------- | ------------------------- | ---------------------------------------------- |

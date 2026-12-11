@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 
 import { lead, panel } from '@/components/ui-styles';
 import { WorkspaceShell } from '@/components/workspace-shell';
+import { initialAccounts, initialSearch } from '@/features/admin/api';
+import { AdminWorkbench } from '@/features/admin/workbench';
 import { initialServiceGrants } from '@/features/clinical/ancillary-actions';
 import { AncillaryWorkbench } from '@/features/clinical/ancillary-workbench';
 import { initialDoctorWorklist } from '@/features/clinical/doctor-actions';
@@ -81,6 +83,11 @@ export async function WorkspacePage({ id }: { id: string }) {
               <AncillaryWorkbench initial={await initialServiceGrants()} />
             ) : section.id === 'prescriptions' ? (
               <PharmacyWorkbench />
+            ) : section.id === 'accounts' ? (
+              <AdminWorkbench
+                initial={await initialAccounts()}
+                initialSearch={initialSearch}
+              />
             ) : (
               <span className="inline-block rounded-[0.4rem] bg-accent-soft px-[0.6rem] py-[0.3rem] text-[0.875rem] font-[650] text-accent">
                 Chức năng sẽ mở ở giai đoạn sau
