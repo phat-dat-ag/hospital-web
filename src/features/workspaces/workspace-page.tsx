@@ -2,6 +2,9 @@ import { redirect } from 'next/navigation';
 
 import { lead, panel } from '@/components/ui-styles';
 import { WorkspaceShell } from '@/components/workspace-shell';
+import { CashierWorkbench } from '@/features/outpatient/cashier-workbench';
+import { ReceptionWorkbench } from '@/features/outpatient/reception-workbench';
+import { RoomWorkbench } from '@/features/outpatient/room-workbench';
 import { getWorkspaceAccess } from '@/server/workspace-access';
 
 import { findWorkspace, workspaces } from './policy';
@@ -16,7 +19,9 @@ export async function WorkspacePage({ id }: { id: string }) {
       ([workspaceId]) => workspaceId === id,
     )?.[1];
 
-    if (!issue) redirect('/access-denied');
+    if (!issue) {
+      redirect('/access-denied');
+    }
 
     return (
       <WorkspaceShell
@@ -59,9 +64,17 @@ export async function WorkspacePage({ id }: { id: string }) {
 
             <p>{section.description}</p>
 
-            <span className="inline-block rounded-[0.4rem] bg-accent-soft px-[0.6rem] py-[0.3rem] text-[0.875rem] font-[650] text-accent">
-              Chức năng sẽ mở ở giai đoạn sau
-            </span>
+            {section.id === 'intake' ? (
+              <ReceptionWorkbench />
+            ) : section.id === 'rooms' ? (
+              <RoomWorkbench />
+            ) : section.id === 'payments' ? (
+              <CashierWorkbench />
+            ) : (
+              <span className="inline-block rounded-[0.4rem] bg-accent-soft px-[0.6rem] py-[0.3rem] text-[0.875rem] font-[650] text-accent">
+                Chức năng sẽ mở ở giai đoạn sau
+              </span>
+            )}
           </section>
         ))}
       </div>

@@ -1,6 +1,6 @@
 # Hospital Web
 
-Vietnamese Next.js App Router frontend for hospital authentication, a shared Account page and the initial workspace shells. Use Node.js 24 LTS and npm 11 (lockfile v3). The container uses Node.js 24.24.0. [Node.js release schedule](https://nodejs.org/en/about/previous-releases)
+Vietnamese Next.js App Router frontend for hospital authentication, a shared Account page, and outpatient staff workflows. Use Node.js 24 LTS and npm 11 (lockfile v3). The container uses Node.js 24.24.0. [Node.js release schedule](https://nodejs.org/en/about/previous-releases)
 
 ## Run on the host
 
@@ -32,7 +32,15 @@ User registration creates an active `USER` account with basic access. The form s
 | Patient Portal                  | User defines `PATIENT`. Hospital has no authenticated ownership lookup or own-records/history endpoint.                                 | Gated pending ownership support.                                                                  |
 | Administration                  | Explicit User `ADMIN` role.                                                                                                             | Shell enabled. Approval and permission management await Gateway contracts.                        |
 
-Staff land on their first confirmed specialized workspace, with Cashier first, followed by Pharmacy and Ancillary Services. Reception is the staff fallback. The switcher lists all confirmed workspaces. Doctor and Administration use their respective landing pages. Accounts without a verified workspace go to shared Account. The same server policy controls workspace guards, navigation, and sections. An unavailable Hospital lookup hides the affected grants and displays a support reference while keeping independently confirmed access. The workspace pages in this phase are shells. See [API and session integration](docs/api-auth.md) for cookie and refresh behavior and backend deactivation limits.
+Staff land on their first confirmed specialized workspace, with Cashier first, followed by Pharmacy and Ancillary Services. Reception is the staff fallback. The switcher lists all confirmed workspaces. Doctor and Administration use their respective landing pages. Accounts without a verified workspace go to shared Account. The same server policy controls workspace guards, navigation, and sections. An unavailable Hospital lookup hides the affected grants and displays a support reference while keeping independently confirmed access. See [API and session integration](docs/api-auth.md) for cookie and refresh behavior and backend deactivation limits.
+
+## Outpatient intake and payment
+
+- `/workspaces/reception#intake` issues and calls reception tickets, identifies or creates a patient through the called ticket, registers available rooms, and hands off the hospital MRN to the cashier.
+- `/workspaces/cashier#payments` starts with the scoped exact MRN lookup. Review the Hospital quote and confirm cash or a zero balance. The same cashier, visit, quote and method produce the same idempotency key. After an uncertain response, check the transaction or resend the original request without collecting again.
+- `/workspaces/reception#rooms` uses the room-coordination grant and verifies each active catalog room through its scoped current-ticket API. It displays Hospital's queue order, supports a specific passed ticket's recovery, and uses the existing eligible doctor lookup and managed encounter actions.
+
+The isolated FE 2 browser demo selects the priority reception lane and the `SERVICE` (non-BHYT) payment category. The effective synthetic `SERVICE` rate is 44,000 VND per room, so Hospital quotes 88,000 VND for two rooms. The browser checks the quote from Hospital. The application has no fixed demo tariff.
 
 ## Frontend page routes
 
