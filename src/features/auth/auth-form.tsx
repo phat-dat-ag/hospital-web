@@ -3,7 +3,19 @@
 import Link from 'next/link';
 import { useActionState } from 'react';
 
+import {
+  buttonStyles,
+  errorNotice,
+  notice,
+  supportingText,
+} from '@/components/ui-styles';
+
 import { signIn, signUp } from './actions';
+
+const labelStyle = 'grid gap-[0.3rem] font-semibold';
+const inputStyle =
+  'min-h-11 w-full rounded-[0.4rem] border border-solid border-muted ' +
+  'px-[0.65rem] py-2 text-ink [font:inherit]';
 
 export function AuthForm({ registration = false }: { registration?: boolean }) {
   const [state, submit, pending] = useActionState(
@@ -18,7 +30,7 @@ export function AuthForm({ registration = false }: { registration?: boolean }) {
         : 'Tài khoản đã được tạo, đang chờ kích hoạt.';
 
     return (
-      <div role="status" className="notice">
+      <div role="status" className={notice}>
         <strong>{registrationMessage}</strong>
 
         <p>
@@ -38,10 +50,11 @@ export function AuthForm({ registration = false }: { registration?: boolean }) {
   const submitLabel = registration ? 'Đăng ký' : 'Đăng nhập';
 
   return (
-    <form action={submit} className="stack" aria-busy={pending}>
-      <label>
+    <form action={submit} className="my-4 grid gap-4" aria-busy={pending}>
+      <label className={labelStyle}>
         {registration ? 'Tên đăng nhập' : 'Tên đăng nhập hoặc email'}
         <input
+          className={inputStyle}
           name={registration ? 'username' : 'usernameOrEmail'}
           autoComplete="username"
           required
@@ -52,9 +65,10 @@ export function AuthForm({ registration = false }: { registration?: boolean }) {
       </label>
 
       {registration && (
-        <label>
+        <label className={labelStyle}>
           Email
           <input
+            className={inputStyle}
             type="email"
             name="email"
             autoComplete="email"
@@ -66,9 +80,10 @@ export function AuthForm({ registration = false }: { registration?: boolean }) {
       )}
 
       <div>
-        <label>
+        <label className={labelStyle}>
           Mật khẩu
           <input
+            className={inputStyle}
             type="password"
             name="password"
             autoComplete={registration ? 'new-password' : 'current-password'}
@@ -78,17 +93,25 @@ export function AuthForm({ registration = false }: { registration?: boolean }) {
             aria-describedby={passwordDescription}
           />
         </label>
-        {registration && <small id="password-hint">Từ 8 đến 50 ký tự.</small>}
+        {registration && (
+          <small id="password-hint" className={supportingText}>
+            Từ 8 đến 50 ký tự.
+          </small>
+        )}
       </div>
 
       {state.error && (
-        <p id="form-error" className="notice error" role="alert">
+        <p id="form-error" className={errorNotice} role="alert">
           {state.error}
-          {state.requestId && <small>Mã hỗ trợ {state.requestId}</small>}
+          {state.requestId && (
+            <small className={supportingText}>
+              Mã hỗ trợ {state.requestId}
+            </small>
+          )}
         </p>
       )}
 
-      <button disabled={pending}>
+      <button className={buttonStyles.primary} disabled={pending}>
         {pending ? 'Đang xử lý…' : submitLabel}
       </button>
     </form>
