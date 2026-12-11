@@ -10,7 +10,13 @@ import { getWorkspaceAccess } from '@/server/workspace-access';
 
 import { room, type Result, type WorkError } from './contracts';
 
-type Area = 'intake' | 'rooms' | 'payments' | 'assignments' | 'services';
+type Area =
+  | 'intake'
+  | 'rooms'
+  | 'payments'
+  | 'assignments'
+  | 'services'
+  | 'prescriptions';
 
 type Page<T, Cursor> = { items: T[]; nextCursor?: Cursor | null };
 
@@ -56,6 +62,24 @@ const messages: Record<string, string> = {
     'Dữ liệu đã thay đổi sau khi rà soát. Hãy tải lại bản rà soát trước khi ký.',
   OUTPATIENT_FINALIZATION_BLOCKED:
     'Lượt khám còn điều kiện cần xử lý trước khi ký.',
+  OUTPATIENT_SETTLEMENT_STALE:
+    'Số liệu quyết toán đã thay đổi. Hãy đối chiếu số tiền đã giao nhận và xác nhận lại theo số liệu mới.',
+  OUTPATIENT_SETTLEMENT_BLOCKED:
+    'Lượt khám chưa đủ điều kiện quyết toán. Hãy xem các mục cần xử lý.',
+  OUTPATIENT_SETTLEMENT_CONFLICT:
+    'Lượt khám đã được quyết toán theo yêu cầu khác. Hãy kiểm tra kết quả đã ghi nhận.',
+  OUTPATIENT_SETTLEMENT_MOVEMENT_REQUIRED:
+    'Hãy xác nhận sau khi đã thực thu hoặc hoàn tiền.',
+  PHARMACY_REVIEW_STALE:
+    'Báo giá đã thay đổi. Hãy đối chiếu khoản đã nhận và xác nhận lại theo giá mới.',
+  PHARMACY_ITEMS_UNAVAILABLE:
+    'Chưa thể cấp đủ đơn. Hãy xem các thuốc cần xử lý và tải lại báo giá sau khi xử lý.',
+  PHARMACY_ALREADY_DISPENSED: 'Đơn đã được cấp. Hãy kiểm tra biên nhận.',
+  PHARMACY_SALE_PENDING:
+    'Đơn có giao dịch đang chờ xử lý. Hãy liên hệ bộ phận phụ trách nhà thuốc.',
+  PHARMACY_PRESCRIPTION_INELIGIBLE:
+    'Đơn đã thay đổi. Hãy tải lại danh sách và chọn phiên bản đang hiệu lực.',
+  PHARMACY_SETTLEMENT_REQUIRED: 'Lượt khám cần được thu ngân quyết toán trước.',
 };
 
 function gatewayError(error: GatewayError): WorkError {
@@ -75,6 +99,7 @@ function gatewayError(error: GatewayError): WorkError {
 
   return {
     message: Object.hasOwn(messages, code) ? messages[code] : fallback,
+    code,
     reference: requestId,
     uncertain: status >= 500,
     details: error.details,
@@ -112,6 +137,7 @@ export async function authorizedRead<T>(
     rooms: 'reception',
     assignments: 'doctor',
     services: 'ancillary',
+    prescriptions: 'pharmacy',
   } as const;
   const workspaceId = workspace[area];
   const { access, issues } = await getWorkspaceAccess();

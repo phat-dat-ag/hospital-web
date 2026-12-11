@@ -47,9 +47,17 @@ The isolated FE 2 browser demo selects the priority reception lane and the `SERV
 - `/workspaces/doctor#assignments` opens the caller's paid room assignments. The worklist shows the Hospital patient display name and ticket state. The room chart contains patient-reported history, assessment, diagnoses, the room conclusion, ancillary orders and room prescriptions. Load the current assignments to check whether a paused room can resume.
 - `/workspaces/cashier#payments` uses the same exact MRN lookup for examination payment and ancillary finance. Open the ancillary finance review to compare proposed patient pay, the available balance and actual receipts, then record the selected authorization or advance.
 - `/workspaces/ancillary#services` opens the caller's authorized services. The worklist distinguishes claim, actual work start, performance, result drafting and independent verification. Hospital supplies caller-relative performer and room departure flags.
-- Review and sign the overall conclusion in the doctor workspace. Hospital selects the responsible room from the recorded outcomes. The signed conclusion displays the clinical outcome and prompts the cashier handoff. Settlement and pharmacy transactions are outside this web phase.
+- Review and sign the overall conclusion in the doctor workspace. Hospital selects the responsible room from the recorded outcomes. The signed conclusion displays the clinical outcome and prompts the cashier handoff.
 
 Use the Hospital revision that includes `patientName` on managed assignments and `operator` metadata on the service worklist. The existing Gateway paths and authorization rules apply. See the [room care](../springboot-hospital-api/docs/API11-MANAGED-ROOM-CARE.md), [ancillary services](../springboot-hospital-api/docs/API12-MANAGED-ANCILLARY-SERVICES.md) and [prescribing and finalization](../springboot-hospital-api/docs/API13-MANAGED-PRESCRIPTIONS-AND-FINALIZATION.md) contracts.
+
+## Final settlement and pharmacy
+
+- `/workspaces/cashier#payments` uses the existing exact MRN lookup. Select settlement review to see the original room allocations, ancillary charges and deposits, and the resulting balance. Follow the clinical blockers or supply a reason for an eligible administrative closure. When Hospital requires movement confirmation, confirm after the actual collection or refund. A stale review reloads the breakdown and clears the movement confirmation.
+- `/workspaces/pharmacy#prescriptions` finds settled visits by exact MRN. Select a current signed prescription to review all quantities and prices. Confirm after collecting the quoted payment. Each purchase covers one complete prescription. Staff can read a posted receipt or end the visit at the pharmacy without a purchase.
+- If a confirmation response is uncertain, keep the workspace open to read back the outcome or resend the original request under the same staff session. The open workspace retains the request ID, review token, and confirmation fields for that retry. The cashier lookup lists open visits. Pharmacy lookup also lists eligible settled visits with dispensed prescriptions.
+
+See the [cashier settlement](../springboot-hospital-api/docs/API15-CASHIER-SETTLEMENT.md) and [pharmacy purchase](../springboot-hospital-api/docs/API16-PHARMACY-PURCHASE.md) contracts.
 
 ## Frontend page routes
 

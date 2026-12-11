@@ -142,6 +142,7 @@ export type Doctor = z.infer<typeof doctor>;
 
 export type WorkError = {
   message: string;
+  code?: string;
   reference?: string;
   uncertain?: boolean;
   details?: { code: string; resourceId?: string }[];

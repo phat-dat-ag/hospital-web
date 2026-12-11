@@ -46,12 +46,11 @@ export const workspaces = {
   cashier: {
     title: 'Thu ngân',
     description:
-      'Tra cứu lượt khám bằng mã người bệnh để thu tiền khám và xử lý tạm ứng cận lâm sàng.',
+      'Tra cứu lượt khám bằng mã người bệnh để thu tiền khám, xử lý tạm ứng cận lâm sàng và quyết toán.',
     sections: {
       payments: {
         title: 'Thanh toán và tạm ứng',
-        description:
-          'Kiểm tra biểu giá và ghi nhận thanh toán để cấp số tại các phòng khám.',
+        description: 'Chọn nghiệp vụ cần xử lý cho từng lượt khám.',
       },
     },
   },
