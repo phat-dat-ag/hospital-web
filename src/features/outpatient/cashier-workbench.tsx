@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { buttonStyles, notice } from '@/components/ui-styles';
+import { CashierFinance } from '@/features/clinical/cashier-finance';
 
 import {
   confirmExaminationPayment,
@@ -156,10 +157,7 @@ export function CashierWorkbench() {
           className="m-0 grid list-none gap-2 p-0"
         >
           {matches.map((match) => (
-            <li
-              key={match.visitId}
-              className="flex flex-wrap items-center gap-3"
-            >
+            <li key={match.visitId} className="grid gap-3">
               <span>
                 Số tiếp đón <strong>{match.receptionNumber}</strong> ·{' '}
                 {match.registrationDate}
@@ -175,6 +173,13 @@ export function CashierWorkbench() {
                   ? 'Xem báo giá khám'
                   : 'Xem thanh toán đã ghi nhận'}
               </button>
+
+              {match.actions.includes('REVIEW_ANCILLARY_FINANCE') && (
+                <details>
+                  <summary>Xem tài chính cận lâm sàng</summary>
+                  <CashierFinance visitId={match.visitId} />
+                </details>
+              )}
             </li>
           ))}
         </ul>

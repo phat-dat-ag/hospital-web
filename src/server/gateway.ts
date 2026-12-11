@@ -93,12 +93,25 @@ export class GatewayError extends Error {
     readonly status: number,
     readonly code: string,
     readonly requestId: string,
+    readonly details: { code: string; resourceId?: string }[] = [],
   ) {
     super('Gateway request failed');
   }
 }
 
-const failure = z.object({ code: z.string() });
+const failure = z.object({
+  code: z.string(),
+  error: z
+    .object({
+      details: z.array(
+        z.object({
+          code: z.string().regex(/^[A-Z0-9_]{1,80}$/),
+          message: z.string(),
+        }),
+      ),
+    })
+    .nullish(),
+});
 
 type GatewayRoute = keyof typeof routes | { path: string; method: string };
 
@@ -168,10 +181,16 @@ export async function gateway<T>(
   }
 
   if (!response.ok) {
+    const parsed = failure.safeParse(json).data;
+
     throw new GatewayError(
       response.status,
-      failure.safeParse(json).data?.code ?? '',
+      parsed?.code ?? '',
       requestId,
+      parsed?.error?.details.map(({ code, message }) => ({
+        code,
+        resourceId: z.uuid().safeParse(message).data,
+      })),
     );
   }
 

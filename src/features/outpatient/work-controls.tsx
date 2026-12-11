@@ -60,7 +60,7 @@ export function WorkNotice({ error, pending, message }: WorkNoticeProps) {
       </div>
 
       {error && (
-        <p role="alert" className={errorNotice}>
+        <div role="alert" className={errorNotice}>
           {error.message}
           {error.reference && (
             <>
@@ -68,7 +68,19 @@ export function WorkNotice({ error, pending, message }: WorkNoticeProps) {
               Mã hỗ trợ <code>{error.reference}</code>.
             </>
           )}
-        </p>
+          {!!error.details?.length && (
+            <ul className="mb-0 wrap-anywhere">
+              {error.details.map(({ code, resourceId }) => (
+                <li key={code + (resourceId ?? '')}>
+                  <code>
+                    {code}
+                    {resourceId && ' · ' + resourceId}
+                  </code>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </>
   );

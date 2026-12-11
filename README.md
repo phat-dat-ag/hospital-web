@@ -26,7 +26,7 @@ User registration creates an active `USER` account with basic access. The form s
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Reception and Room Coordination | User `STAFF` authorizes Reception. Hospital `GET /workspace-grants` confirms whether the caller has an active room operator assignment. | Reception enabled for staff. Room Coordination appears as a section only with the room grant.     |
 | Doctor                          | User `DOCTOR` and a successful Hospital `GET /room-encounters/assigned` with the caller's bearer.                                       | Enabled when Hospital confirms the linked profile. An eligible doctor may have an empty worklist. |
-| Ancillary Services              | User `STAFF` and at least one active Hospital `GET /ancillary/service-grants` result.                                                   | Enabled with a grant. `canVerify` applies per service and future action.                          |
+| Ancillary Services              | User `STAFF` and at least one active Hospital `GET /ancillary/service-grants` result.                                                   | Enabled with a grant. `canVerify` applies per service, and Hospital requires a distinct verifier. |
 | Cashier                         | User `STAFF` and `cashier: true` from Hospital `GET /workspace-grants`.                                                                 | Enabled with an active cashier assignment.                                                        |
 | Pharmacy                        | User `STAFF` and `pharmacy: true` from Hospital `GET /workspace-grants`.                                                                | Enabled with an active pharmacy assignment.                                                       |
 | Patient Portal                  | User defines `PATIENT`. Hospital has no authenticated ownership lookup or own-records/history endpoint.                                 | Gated pending ownership support.                                                                  |
@@ -41,6 +41,15 @@ Staff land on their first confirmed specialized workspace, with Cashier first, f
 - `/workspaces/reception#rooms` uses the room-coordination grant and verifies each active catalog room through its scoped current-ticket API. It displays Hospital's queue order, supports a specific passed ticket's recovery, and uses the existing eligible doctor lookup and managed encounter actions.
 
 The isolated FE 2 browser demo selects the priority reception lane and the `SERVICE` (non-BHYT) payment category. The effective synthetic `SERVICE` rate is 44,000 VND per room, so Hospital quotes 88,000 VND for two rooms. The browser checks the quote from Hospital. The application has no fixed demo tariff.
+
+## Managed room care and ancillary services
+
+- `/workspaces/doctor#assignments` opens the caller's paid room assignments. The worklist shows the Hospital patient display name and ticket state. The room chart contains patient-reported history, assessment, diagnoses, the room conclusion, ancillary orders and room prescriptions. Load the current assignments to check whether a paused room can resume.
+- `/workspaces/cashier#payments` uses the same exact MRN lookup for examination payment and ancillary finance. Open the ancillary finance review to compare proposed patient pay, the available balance and actual receipts, then record the selected authorization or advance.
+- `/workspaces/ancillary#services` opens the caller's authorized services. The worklist distinguishes claim, actual work start, performance, result drafting and independent verification. Hospital supplies caller-relative performer and room departure flags.
+- Review and sign the overall conclusion in the doctor workspace. Hospital selects the responsible room from the recorded outcomes. The signed conclusion displays the clinical outcome and prompts the cashier handoff. Settlement and pharmacy transactions are outside this web phase.
+
+Use the Hospital revision that includes `patientName` on managed assignments and `operator` metadata on the service worklist. The existing Gateway paths and authorization rules apply. See the [room care](../springboot-hospital-api/docs/API11-MANAGED-ROOM-CARE.md), [ancillary services](../springboot-hospital-api/docs/API12-MANAGED-ANCILLARY-SERVICES.md) and [prescribing and finalization](../springboot-hospital-api/docs/API13-MANAGED-PRESCRIPTIONS-AND-FINALIZATION.md) contracts.
 
 ## Frontend page routes
 

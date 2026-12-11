@@ -4,7 +4,8 @@ const config: NextConfig = {
   output:
     process.env.HOSPITAL_WEB_STANDALONE === '1' ? 'standalone' : undefined,
   poweredByHeader: false,
-  experimental: { serverActions: { bodySizeLimit: '16kb' } },
+  // Room prescriptions support thirty items with Unicode instructions.
+  experimental: { serverActions: { bodySizeLimit: '512kb' } },
   async headers() {
     return [
       {
