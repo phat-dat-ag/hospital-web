@@ -8,6 +8,10 @@ import {
   type WorkspaceId,
 } from '@/features/workspaces/policy';
 
+import { brand, buttonStyles, siteWidth } from './ui-styles';
+
+const navLink = 'block rounded-[0.4rem] p-[0.55rem]';
+
 type Section = { id: string; title: string };
 
 type WorkspaceShellProps = {
@@ -29,13 +33,15 @@ export function WorkspaceShell({
 }: WorkspaceShellProps) {
   return (
     <>
-      <header className="top-bar">
-        <div className="site-width top-bar-inner">
-          <Link className="brand" href="/">
+      <header className="border-b border-line bg-surface">
+        <div
+          className={`${siteWidth} flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4`}
+        >
+          <Link className={brand} href="/">
             Hệ thống bệnh viện
           </Link>
 
-          <div className="account-nav">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <a
               href="/account"
               aria-current={currentPage === 'account' ? 'page' : undefined}
@@ -44,23 +50,26 @@ export function WorkspaceShell({
             </a>
 
             <form action={signOut}>
-              <button className="secondary">Đăng xuất</button>
+              <button className={buttonStyles.secondary}>Đăng xuất</button>
             </form>
           </div>
         </div>
       </header>
 
-      <div className="site-width shell">
+      <div
+        className={`${siteWidth} grid grid-cols-1 gap-6 pt-6 pb-12 md:has-[aside]:grid-cols-[minmax(13rem,17rem)_minmax(0,1fr)]`}
+      >
         {(allowed.length > 0 || sections.length > 0) && (
-          <aside className="sidebar">
+          <aside className="grid content-start gap-[0.7rem] rounded-panel border border-solid border-line bg-surface p-4">
             {allowed.length > 0 && (
               <nav aria-label="Không gian làm việc">
-                <h2>Không gian làm việc</h2>
+                <h2 className="text-[1rem]">Không gian làm việc</h2>
 
-                <ul>
+                <ul className="m-0 list-none p-0">
                   {allowed.map((id) => (
                     <li key={id}>
                       <a
+                        className={`${navLink} aria-[current=page]:bg-accent-soft aria-[current=page]:font-bold`}
                         href={workspacePath(id)}
                         aria-current={
                           id === activeWorkspaceId ? 'page' : undefined
@@ -76,12 +85,14 @@ export function WorkspaceShell({
 
             {sections.length > 0 && (
               <nav aria-label="Trong không gian này">
-                <h2>Trong không gian này</h2>
+                <h2 className="text-[1rem]">Trong không gian này</h2>
 
-                <ul>
+                <ul className="m-0 list-none p-0">
                   {sections.map((section) => (
                     <li key={section.id}>
-                      <a href={'#' + section.id}>{section.title}</a>
+                      <a className={navLink} href={'#' + section.id}>
+                        {section.title}
+                      </a>
                     </li>
                   ))}
                 </ul>
@@ -90,7 +101,7 @@ export function WorkspaceShell({
           </aside>
         )}
 
-        <main id="main-content" className="workspace-content" tabIndex={-1}>
+        <main id="main-content" className="min-w-0" tabIndex={-1}>
           <h1>{title}</h1>
 
           {children}

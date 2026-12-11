@@ -1,3 +1,4 @@
+import { notice, panel, supportingText } from '@/components/ui-styles';
 import { WorkspaceShell } from '@/components/workspace-shell';
 import { roles, type Role } from '@/features/workspaces/policy';
 import { requireSession } from '@/server/session';
@@ -25,30 +26,30 @@ export async function AccountPage() {
       currentPage="account"
       allowed={access.map(({ id }) => id)}
     >
-      <section className="panel">
+      <section className={panel}>
         <h2>Thông tin phiên đăng nhập</h2>
 
         <dl>
-          <dt>Trạng thái phiên</dt>
-          <dd>Đã đăng nhập</dd>
+          <dt className="font-[650]">Trạng thái phiên</dt>
+          <dd className="m-0 mb-[0.7rem]">Đã đăng nhập</dd>
 
-          <dt>Vai trò đã xác thực</dt>
-          <dd>{roleLabels[identity.role]}</dd>
+          <dt className="font-[650]">Vai trò đã xác thực</dt>
+          <dd className="m-0 mb-[0.7rem]">{roleLabels[identity.role]}</dd>
 
-          <dt>Mã tài khoản</dt>
-          <dd className="account-id">{identity.sub}</dd>
+          <dt className="font-[650]">Mã tài khoản</dt>
+          <dd className="m-0 mb-[0.7rem] wrap-anywhere">{identity.sub}</dd>
         </dl>
       </section>
 
       {issue && (
-        <p className="notice" role="status">
+        <p className={notice} role="status">
           Chưa thể kiểm tra đầy đủ quyền truy cập. Hãy tải lại trang sau.{' '}
-          <small>Mã hỗ trợ {issue}</small>
+          <small className={supportingText}>Mã hỗ trợ {issue}</small>
         </p>
       )}
 
       {!issue && access.length === 0 && (
-        <section className="notice">
+        <section className={notice}>
           <h2>Chưa có không gian làm việc</h2>
 
           <p>{noWorkspaceMessage}</p>

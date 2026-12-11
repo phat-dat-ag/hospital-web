@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { PublicFormPage } from '@/components/public-form-page';
+import { notice } from '@/components/ui-styles';
 import { AuthForm } from '@/features/auth/auth-form';
 
 export const metadata = { title: 'Đăng nhập' };
@@ -19,7 +20,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <PublicFormPage title="Đăng nhập">
       {logoutNotice && (
-        <p className="notice" role="status">
+        <p className={notice} role="status">
           {logoutNotice}
         </p>
       )}
