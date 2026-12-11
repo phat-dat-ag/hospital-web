@@ -1,5 +1,13 @@
 import type { Assignment, WorkItem } from './contracts';
 
+export const ancillaryDispositionLabels: Record<string, string> = {
+  perform_or_cancel: 'Thực hiện dịch vụ hoặc hủy trước khi bắt đầu.',
+  record_refusal_and_cancel: 'Ghi lý do từ chối và hủy chỉ định.',
+  complete_performance: 'Hoàn tất dịch vụ đã bắt đầu.',
+  record_or_verify_result: 'Nhập hoặc xác minh kết quả.',
+  verify_result: 'Xác minh kết quả.',
+};
+
 export function resumeState(
   awaited: NonNullable<Assignment['awaitedResults']>,
 ) {

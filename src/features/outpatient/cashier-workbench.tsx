@@ -9,7 +9,10 @@ import {
   confirmExaminationPayment,
   findCashierVisits,
   reviewExaminationPayment,
+  reviewSettlement,
 } from './cashier-actions';
+import { SettlementReviewPanel } from './settlement-review';
+import type { SettlementReview } from './settlement-contracts';
 
 import {
   categories,
@@ -36,15 +39,24 @@ type PaymentAttempt = {
   method: PaymentMethod;
 };
 
+type SelectedSettlement = {
+  visit: CashierVisit;
+  review: SettlementReview;
+  rooms: Visit['rooms'];
+};
+
 export function CashierWorkbench() {
   const [matches, setMatches] = useState<CashierVisit[]>();
   const [selected, setSelected] = useState<CashierVisit>();
   const [review, setReview] = useState<Visit>();
   const [attempt, setAttempt] = useState<PaymentAttempt>();
   const [needsReview, setNeedsReview] = useState(false);
+  const [settlement, setSettlement] = useState<SelectedSettlement>();
+  const [settlementLocked, setSettlementLocked] = useState(false);
   const { error, pending, run, setError } = useWorkRequest();
 
   function openVisit(match: CashierVisit) {
+    setSettlement(undefined);
     setSelected(match);
 
     if (!attempt) {
@@ -69,6 +81,28 @@ export function CashierWorkbench() {
       setReview(result.data);
       setAttempt(undefined);
       setNeedsReview(false);
+    });
+  }
+
+  function openSettlement(visit: CashierVisit) {
+    setSelected(undefined);
+    setSettlement(undefined);
+
+    run(async () => {
+      const [result, payment] = await Promise.all([
+        reviewSettlement(visit.visitId),
+        reviewExaminationPayment(visit.visitId),
+      ]);
+
+      if (result.error) {
+        return setError(result.error);
+      }
+
+      setSettlement({
+        visit,
+        review: result.data,
+        rooms: payment.data?.rooms ?? [],
+      });
     });
   }
 
@@ -111,6 +145,7 @@ export function CashierWorkbench() {
           run(async () => {
             setMatches(undefined);
             setSelected(undefined);
+            setSettlement(undefined);
             setReview(undefined);
             setNeedsReview(false);
 
@@ -132,13 +167,13 @@ export function CashierWorkbench() {
             maxLength={40}
             required
             autoComplete="off"
-            disabled={!!attempt}
+            disabled={!!attempt || settlementLocked}
           />
         </label>
 
         <button
           className={buttonStyles.primary}
-          disabled={pending || !!attempt}
+          disabled={pending || !!attempt || settlementLocked}
         >
           Tìm lượt khám
         </button>
@@ -166,7 +201,7 @@ export function CashierWorkbench() {
               <button
                 className={buttonStyles.secondary}
                 type="button"
-                disabled={pending || !!attempt}
+                disabled={pending || !!attempt || settlementLocked}
                 onClick={() => openVisit(match)}
               >
                 {match.actions.includes('REVIEW_EXAMINATION_PAYMENT')
@@ -180,9 +215,30 @@ export function CashierWorkbench() {
                   <CashierFinance visitId={match.visitId} />
                 </details>
               )}
+
+              {match.actions.includes('REVIEW_SETTLEMENT') && (
+                <button
+                  className={buttonStyles.secondary}
+                  type="button"
+                  disabled={pending || !!attempt || settlementLocked}
+                  onClick={() => openSettlement(match)}
+                >
+                  Rà soát quyết toán
+                </button>
+              )}
             </li>
           ))}
         </ul>
+      )}
+
+      {settlement && (
+        <SettlementReviewPanel
+          key={settlement.visit.visitId}
+          visit={settlement.visit}
+          initial={settlement.review}
+          rooms={settlement.rooms}
+          onLockChange={setSettlementLocked}
+        />
       )}
 
       {selected && (

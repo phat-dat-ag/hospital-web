@@ -16,6 +16,12 @@ import {
   visit,
 } from './contracts';
 
+import {
+  settlementCommand,
+  settlementOutcome,
+  settlementReview,
+} from './settlement-contracts';
+
 const lookup = z.object({
   items: z.array(cashierVisit),
   nextCursor: id.nullish(),
@@ -56,6 +62,25 @@ export async function confirmExaminationPayment(input: unknown) {
       bearer,
       body,
       idempotencyKey,
+    });
+  });
+}
+
+export async function reviewSettlement(input: unknown) {
+  return authorized('payments', (bearer) =>
+    gateway(routes.settlementReview(id.parse(input)), settlementReview, {
+      bearer,
+    }),
+  );
+}
+
+export async function confirmSettlement(input: unknown) {
+  return authorized('payments', (bearer) => {
+    const { visitId, ...body } = settlementCommand.parse(input);
+
+    return gateway(routes.settlement(visitId), settlementOutcome, {
+      bearer,
+      body,
     });
   });
 }

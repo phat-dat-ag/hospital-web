@@ -57,6 +57,14 @@ export const outpatientRoutes = {
     method: 'POST',
     path: `${outpatient}/visits/${id}/examination-payment`,
   }),
+  settlementReview: (id: string) => ({
+    method: 'GET',
+    path: `${outpatient}/visits/${id}/settlement-review`,
+  }),
+  settlement: (id: string) => ({
+    method: 'POST',
+    path: `${outpatient}/visits/${id}/settlement`,
+  }),
   roomQueue: (id: string) => ({
     method: 'GET',
     path: `${outpatient}/rooms/${id}/tickets`,
@@ -85,6 +93,24 @@ export const outpatientRoutes = {
   arrival: (id: string) => ({
     method: 'POST',
     path: `${outpatient}/room-encounters/${id}/arrival`,
+  }),
+} as const;
+
+const pharmacy = `${outpatient}/pharmacy/visits`;
+
+export const pharmacyRoutes = {
+  lookup: { method: 'POST', path: `${pharmacy}/lookup` },
+  prescriptions: (visitId: string) => ({
+    method: 'GET',
+    path: `${pharmacy}/${visitId}/prescriptions`,
+  }),
+  review: (visitId: string, prescriptionId: string) => ({
+    method: 'GET',
+    path: `${pharmacy}/${visitId}/prescriptions/${prescriptionId}/review`,
+  }),
+  sale: (visitId: string, prescriptionId: string, method: 'GET' | 'POST') => ({
+    method,
+    path: `${pharmacy}/${visitId}/prescriptions/${prescriptionId}/sale`,
   }),
 } as const;
 

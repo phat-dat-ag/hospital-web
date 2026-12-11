@@ -19,6 +19,7 @@ import {
   signFinalization,
 } from './doctor-actions';
 import { ResultValue } from './doctor-orders';
+import { ancillaryDispositionLabels } from './policy';
 
 type SignedConclusion = NonNullable<
   Awaited<ReturnType<typeof readSignedConclusion>>['data']
@@ -40,14 +41,6 @@ const blockerLabels: Record<string, string> = {
   PRESCRIPTION_DRAFT_PENDING: 'Còn đơn thuốc nháp.',
   NO_COMPLETED_ROOM:
     'Chưa có phòng hoàn tất hoặc ghi nhận người bệnh rời đi sau khi bắt đầu khám.',
-};
-
-const actionLabels: Record<string, string> = {
-  perform_or_cancel: 'Thực hiện dịch vụ hoặc hủy trước khi bắt đầu.',
-  record_refusal_and_cancel: 'Ghi lý do từ chối và hủy chỉ định.',
-  complete_performance: 'Hoàn tất dịch vụ đã bắt đầu.',
-  record_or_verify_result: 'Nhập hoặc xác minh kết quả.',
-  verify_result: 'Xác minh kết quả.',
 };
 
 function Outcome({ outcome }: { outcome?: VisitReview['clinicalOutcome'] }) {
@@ -198,8 +191,8 @@ export function Finalization({
                       : code}
                     {action &&
                       ' ' +
-                        (Object.hasOwn(actionLabels, action)
-                          ? actionLabels[action]
+                        (Object.hasOwn(ancillaryDispositionLabels, action)
+                          ? ancillaryDispositionLabels[action]
                           : action)}
                     {resourceId && (
                       <>

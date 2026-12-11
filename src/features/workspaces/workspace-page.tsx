@@ -9,6 +9,7 @@ import { DoctorWorkbench } from '@/features/clinical/doctor-workbench';
 import { CashierWorkbench } from '@/features/outpatient/cashier-workbench';
 import { ReceptionWorkbench } from '@/features/outpatient/reception-workbench';
 import { RoomWorkbench } from '@/features/outpatient/room-workbench';
+import { PharmacyWorkbench } from '@/features/pharmacy/workbench';
 import { getWorkspaceAccess } from '@/server/workspace-access';
 
 import { findWorkspace, workspaces } from './policy';
@@ -56,7 +57,7 @@ export async function WorkspacePage({ id }: { id: string }) {
     >
       <p className={lead}>{workspace.description}</p>
 
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {sections.map(async (section) => (
           <section
             key={section.id}
@@ -78,6 +79,8 @@ export async function WorkspacePage({ id }: { id: string }) {
               <DoctorWorkbench initial={await initialDoctorWorklist()} />
             ) : section.id === 'services' ? (
               <AncillaryWorkbench initial={await initialServiceGrants()} />
+            ) : section.id === 'prescriptions' ? (
+              <PharmacyWorkbench />
             ) : (
               <span className="inline-block rounded-[0.4rem] bg-accent-soft px-[0.6rem] py-[0.3rem] text-[0.875rem] font-[650] text-accent">
                 Chức năng sẽ mở ở giai đoạn sau
