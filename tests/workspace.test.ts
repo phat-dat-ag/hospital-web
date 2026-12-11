@@ -20,19 +20,64 @@ test('basic and patient roles land on the shared account page', () => {
   }
 });
 
-test('staff defaults to reception and ancillary is independently granted', () => {
+test('room coordination requires a room grant within the reception workspace', () => {
   assert.deepEqual(resolveWorkspaces(roles.staff), [
     { id: 'reception', sections: ['intake'] },
   ]);
 
-  const access = resolveWorkspaces(roles.staff, { ancillary: true });
+  const access = resolveWorkspaces(roles.staff, { roomCoordination: true });
 
   assert.equal(defaultDestination(access), '/workspaces/reception');
-  assert.equal(findWorkspace(access, 'ancillary')?.id, 'ancillary');
+  assert.deepEqual(findWorkspace(access, 'reception')?.sections, [
+    'intake',
+    'rooms',
+  ]);
 
-  for (const id of ['doctor', 'cashier', 'pharmacy', 'admin', 'unknown']) {
+  for (const id of [
+    'doctor',
+    'cashier',
+    'pharmacy',
+    'ancillary',
+    'admin',
+    'rooms',
+    'unknown',
+  ]) {
     assert.equal(findWorkspace(access, id), undefined);
   }
+});
+
+test('a specialized workspace requires its own grant and takes precedence over reception', () => {
+  for (const id of ['cashier', 'pharmacy', 'ancillary'] as const) {
+    const access = resolveWorkspaces(roles.staff, { [id]: true });
+
+    assert.deepEqual(
+      access.map((workspace) => workspace.id),
+      ['reception', id],
+    );
+    assert.equal(defaultDestination(access), '/workspaces/' + id);
+  }
+});
+
+test('multiple grants use cashier, pharmacy, ancillary priority', () => {
+  assert.equal(
+    defaultDestination(
+      resolveWorkspaces(roles.staff, {
+        cashier: true,
+        pharmacy: true,
+        ancillary: true,
+      }),
+    ),
+    '/workspaces/cashier',
+  );
+  assert.equal(
+    defaultDestination(
+      resolveWorkspaces(roles.staff, {
+        pharmacy: true,
+        ancillary: true,
+      }),
+    ),
+    '/workspaces/pharmacy',
+  );
 });
 
 test('doctor requires a linked profile and ADMIN permissions have no inheritance', () => {
@@ -46,6 +91,9 @@ test('doctor requires a linked profile and ADMIN permissions have no inheritance
 
   const admin = resolveWorkspaces(roles.admin, {
     doctorProfile: true,
+    roomCoordination: true,
+    cashier: true,
+    pharmacy: true,
     ancillary: true,
   });
 

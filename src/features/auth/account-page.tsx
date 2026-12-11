@@ -1,4 +1,4 @@
-import { notice, panel, supportingText } from '@/components/ui-styles';
+import { notice, panel } from '@/components/ui-styles';
 import { WorkspaceShell } from '@/components/workspace-shell';
 import { roles, type Role } from '@/features/workspaces/policy';
 import { requireSession } from '@/server/session';
@@ -14,7 +14,8 @@ const roleLabels: Record<Role, string> = {
 
 export async function AccountPage() {
   const { identity } = await requireSession();
-  const { access, issue } = await getWorkspaceAccess();
+  const { access, issues } = await getWorkspaceAccess();
+  const permissionIssues = [...new Set(Object.values(issues))];
   const noWorkspaceMessage =
     identity.role === roles.patient
       ? 'Cổng người bệnh đang được chuẩn bị.'
@@ -25,6 +26,7 @@ export async function AccountPage() {
       title="Tài khoản"
       currentPage="account"
       allowed={access.map(({ id }) => id)}
+      permissionIssues={permissionIssues}
     >
       <section className={panel}>
         <h2>Thông tin phiên đăng nhập</h2>
@@ -41,14 +43,7 @@ export async function AccountPage() {
         </dl>
       </section>
 
-      {issue && (
-        <p className={notice} role="status">
-          Chưa thể kiểm tra đầy đủ quyền truy cập. Hãy tải lại trang sau.{' '}
-          <small className={supportingText}>Mã hỗ trợ {issue}</small>
-        </p>
-      )}
-
-      {!issue && access.length === 0 && (
+      {permissionIssues.length === 0 && access.length === 0 && (
         <section className={notice}>
           <h2>Chưa có không gian làm việc</h2>
 

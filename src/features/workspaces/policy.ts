@@ -10,8 +10,8 @@ export type Role = (typeof roles)[keyof typeof roles];
 
 export const workspaces = {
   reception: {
-    title: 'Tiếp đón và điều phối phòng',
-    description: 'Theo dõi tiếp đón và bàn giao lượt khám cho phòng khám.',
+    title: 'Tiếp đón',
+    description: 'Theo dõi lượt đến và bàn giao lượt khám.',
     sections: {
       intake: {
         title: 'Tiếp đón',
@@ -86,6 +86,16 @@ export const workspaces = {
 } as const;
 
 export type WorkspaceId = keyof typeof workspaces;
+type WorkspaceGrants = {
+  doctorProfile?: boolean;
+  roomCoordination?: boolean;
+  cashier?: boolean;
+  pharmacy?: boolean;
+  ancillary?: boolean;
+};
+
+const specializedPriority = ['cashier', 'pharmacy', 'ancillary'] as const;
+
 type WorkspaceAccess = {
   [Id in WorkspaceId]: {
     id: Id;
@@ -95,7 +105,7 @@ type WorkspaceAccess = {
 
 export function resolveWorkspaces(
   role: Role,
-  grants: { doctorProfile?: boolean; ancillary?: boolean } = {},
+  grants: WorkspaceGrants = {},
 ): WorkspaceAccess[] {
   if (role === roles.admin) return [{ id: 'admin', sections: ['accounts'] }];
   if (role === roles.doctor && grants.doctorProfile) {
@@ -103,8 +113,19 @@ export function resolveWorkspaces(
   }
   if (role !== roles.staff) return [];
 
-  const access: WorkspaceAccess[] = [{ id: 'reception', sections: ['intake'] }];
+  const access: WorkspaceAccess[] = [
+    {
+      id: 'reception',
+      sections: grants.roomCoordination ? ['intake', 'rooms'] : ['intake'],
+    },
+  ];
 
+  if (grants.cashier) {
+    access.push({ id: 'cashier', sections: ['payments'] });
+  }
+  if (grants.pharmacy) {
+    access.push({ id: 'pharmacy', sections: ['prescriptions'] });
+  }
   if (grants.ancillary) {
     access.push({ id: 'ancillary', sections: ['services'] });
   }
@@ -117,7 +138,10 @@ export function workspacePath(id: WorkspaceId) {
 }
 
 export function defaultDestination(access: WorkspaceAccess[]) {
-  return access[0] ? workspacePath(access[0].id) : '/account';
+  const preferred = specializedPriority.find((id) => findWorkspace(access, id));
+  const destination = preferred ?? access[0]?.id;
+
+  return destination ? workspacePath(destination) : '/account';
 }
 
 export function findWorkspace(access: WorkspaceAccess[], id: string) {

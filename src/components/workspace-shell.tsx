@@ -8,7 +8,13 @@ import {
   type WorkspaceId,
 } from '@/features/workspaces/policy';
 
-import { brand, buttonStyles, siteWidth } from './ui-styles';
+import {
+  brand,
+  buttonStyles,
+  notice,
+  siteWidth,
+  supportingText,
+} from './ui-styles';
 
 const navLink = 'block rounded-[0.4rem] p-[0.55rem]';
 
@@ -20,6 +26,7 @@ type WorkspaceShellProps = {
   activeWorkspaceId?: WorkspaceId;
   allowed: WorkspaceId[];
   sections?: Section[];
+  permissionIssues?: string[];
   children: ReactNode;
 };
 
@@ -29,6 +36,7 @@ export function WorkspaceShell({
   activeWorkspaceId,
   allowed,
   sections = [],
+  permissionIssues = [],
   children,
 }: WorkspaceShellProps) {
   return (
@@ -103,6 +111,15 @@ export function WorkspaceShell({
 
         <main id="main-content" className="min-w-0" tabIndex={-1}>
           <h1>{title}</h1>
+
+          {permissionIssues.length > 0 && (
+            <p className={notice} role="status">
+              Chưa thể kiểm tra đầy đủ quyền truy cập. Hãy tải lại trang sau.{' '}
+              <small className={supportingText}>
+                Mã hỗ trợ {permissionIssues.join(', ')}
+              </small>
+            </p>
+          )}
 
           {children}
         </main>

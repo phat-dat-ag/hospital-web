@@ -7,10 +7,28 @@ import { getWorkspaceAccess } from '@/server/workspace-access';
 import { findWorkspace, workspaces } from './policy';
 
 export async function WorkspacePage({ id }: { id: string }) {
-  const { access, issue } = await getWorkspaceAccess();
+  const { access, issues } = await getWorkspaceAccess();
   const selected = findWorkspace(access, id);
+  const allowed = access.map(({ id }) => id);
 
-  if (!selected) redirect(issue ? '/account' : '/access-denied');
+  if (!selected) {
+    const issue = Object.entries(issues).find(
+      ([workspaceId]) => workspaceId === id,
+    )?.[1];
+
+    if (!issue) redirect('/access-denied');
+
+    return (
+      <WorkspaceShell
+        title="Chưa thể kiểm tra quyền truy cập"
+        currentPage="workspace"
+        allowed={allowed}
+        permissionIssues={[issue]}
+      >
+        <a href="/account">Xem tài khoản</a>
+      </WorkspaceShell>
+    );
+  }
 
   const workspace = workspaces[selected.id];
   const sectionIds: readonly string[] = selected.sections;
@@ -23,8 +41,9 @@ export async function WorkspacePage({ id }: { id: string }) {
       title={workspace.title}
       currentPage="workspace"
       activeWorkspaceId={selected.id}
-      allowed={access.map(({ id }) => id)}
+      allowed={allowed}
       sections={sections}
+      permissionIssues={[...new Set(Object.values(issues))]}
     >
       <p className={lead}>{workspace.description}</p>
 
