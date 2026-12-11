@@ -17,6 +17,10 @@ const routes = {
     path: '/api/v1/hospital/outpatient/ancillary/service-grants?size=1',
     method: 'GET',
   },
+  workspaceGrants: {
+    path: '/api/v1/hospital/outpatient/workspace-grants',
+    method: 'GET',
+  },
 } as const;
 
 export class GatewayError extends Error {
