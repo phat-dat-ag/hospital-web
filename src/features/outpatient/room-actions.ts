@@ -151,3 +151,24 @@ export async function recordRoomArrival(input: unknown) {
     gateway(routes.arrival(id.parse(input)), progress, { bearer }),
   );
 }
+
+export async function skipUnstartedRoom(input: unknown) {
+  return authorized('rooms', (bearer) => {
+    const { encounterId, reason } = z
+      .object({
+        encounterId: id,
+        reason: z
+          .string()
+          .trim()
+          .min(1)
+          .max(500)
+          .regex(/^[^\u0000]+$/u),
+      })
+      .parse(input);
+
+    return gateway(routes.skipRoom(encounterId), progress, {
+      bearer,
+      body: { reason },
+    });
+  });
+}

@@ -92,11 +92,13 @@ export const cashierVisit = z.object({
   visitId: id,
   registrationDate: z.iso.date(),
   receptionNumber: z.int().positive(),
+  settledAt: instant.nullish(),
   actions: z.array(
     z.enum([
       'REVIEW_EXAMINATION_PAYMENT',
       'REVIEW_ANCILLARY_FINANCE',
       'REVIEW_SETTLEMENT',
+      'READ_RECORDED_SETTLEMENT',
     ]),
   ),
 });
@@ -114,6 +116,8 @@ export const progress = z.object({
     'left_during_care',
   ]),
   updatedAt: instant,
+  startedAt: instant.nullish(),
+  resolvedAt: instant.nullish(),
 });
 
 export const doctor = z.object({ id, displayName: z.string() });

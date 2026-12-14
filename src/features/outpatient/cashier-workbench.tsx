@@ -47,6 +47,7 @@ type SelectedSettlement = {
 
 export function CashierWorkbench() {
   const [matches, setMatches] = useState<CashierVisit[]>();
+  const [searchedSettled, setSearchedSettled] = useState(false);
   const [selected, setSelected] = useState<CashierVisit>();
   const [review, setReview] = useState<Visit>();
   const [attempt, setAttempt] = useState<PaymentAttempt>();
@@ -141,6 +142,7 @@ export function CashierWorkbench() {
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
+          const scope = form.get('scope') === 'settled' ? 'settled' : 'open';
 
           run(async () => {
             setMatches(undefined);
@@ -149,12 +151,13 @@ export function CashierWorkbench() {
             setReview(undefined);
             setNeedsReview(false);
 
-            const result = await findCashierVisits(form.get('mrn'));
+            const result = await findCashierVisits(form.get('mrn'), scope);
 
             if (result.error) {
               return setError(result.error);
             }
 
+            setSearchedSettled(scope === 'settled');
             setMatches(result.data);
           });
         }}
@@ -171,6 +174,18 @@ export function CashierWorkbench() {
           />
         </label>
 
+        <label className={fieldStyle}>
+          Phạm vi tra cứu
+          <select
+            className={inputStyle}
+            name="scope"
+            disabled={pending || !!attempt || settlementLocked}
+          >
+            <option value="open">Lượt đang mở</option>
+            <option value="settled">Lượt đã quyết toán</option>
+          </select>
+        </label>
+
         <button
           className={buttonStyles.primary}
           disabled={pending || !!attempt || settlementLocked}
@@ -181,8 +196,9 @@ export function CashierWorkbench() {
 
       {matches?.length === 0 && (
         <p role="status">
-          Không có lượt khám đang mở cho MRN này. Hãy đối chiếu mã với người
-          bệnh.
+          {searchedSettled
+            ? 'Không có lượt khám đã quyết toán cho MRN này.'
+            : 'Không có lượt khám đang mở cho MRN này. Hãy đối chiếu mã với người bệnh.'}
         </p>
       )}
 
@@ -195,19 +211,36 @@ export function CashierWorkbench() {
             <li key={match.visitId} className="grid gap-3">
               <span>
                 Số tiếp đón <strong>{match.receptionNumber}</strong> ·{' '}
-                {match.registrationDate}
+                {match.registrationDate} ·{' '}
+                {match.settledAt
+                  ? 'Đã quyết toán lúc ' +
+                    new Date(match.settledAt).toLocaleString('vi-VN', {
+                      timeZone: 'Asia/Ho_Chi_Minh',
+                    })
+                  : 'Đang mở'}
               </span>
 
-              <button
-                className={buttonStyles.secondary}
-                type="button"
-                disabled={pending || !!attempt || settlementLocked}
-                onClick={() => openVisit(match)}
-              >
-                {match.actions.includes('REVIEW_EXAMINATION_PAYMENT')
-                  ? 'Xem báo giá khám'
-                  : 'Xem thanh toán đã ghi nhận'}
-              </button>
+              {match.actions.includes('READ_RECORDED_SETTLEMENT') ? (
+                <button
+                  className={buttonStyles.secondary}
+                  type="button"
+                  disabled={pending || !!attempt || settlementLocked}
+                  onClick={() => openSettlement(match)}
+                >
+                  Xem quyết toán đã ghi nhận
+                </button>
+              ) : (
+                <button
+                  className={buttonStyles.secondary}
+                  type="button"
+                  disabled={pending || !!attempt || settlementLocked}
+                  onClick={() => openVisit(match)}
+                >
+                  {match.actions.includes('REVIEW_EXAMINATION_PAYMENT')
+                    ? 'Xem báo giá khám'
+                    : 'Xem thanh toán đã ghi nhận'}
+                </button>
+              )}
 
               {match.actions.includes('REVIEW_ANCILLARY_FINANCE') && (
                 <details>

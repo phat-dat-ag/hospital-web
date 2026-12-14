@@ -42,7 +42,7 @@ The read-only Patient Portal is available at `/workspaces/patient`. It shows the
 
 - `/workspaces/reception#intake` issues and calls reception tickets, identifies or creates a patient through the called ticket, registers available rooms, and hands off the hospital MRN to the cashier.
 - `/workspaces/cashier#payments` starts with the scoped exact MRN lookup. Review the Hospital quote and confirm cash or a zero balance. The same cashier, visit, quote and method produce the same idempotency key. After an uncertain response, check the transaction or resend the original request without collecting again.
-- `/workspaces/reception#rooms` uses the room-coordination grant and verifies each active catalog room through its scoped current-ticket API. It displays Hospital's queue order, supports a specific passed ticket's recovery, and uses the existing eligible doctor lookup and managed encounter actions.
+- `/workspaces/reception#rooms` uses the room-coordination grant and verifies each active catalog room through its scoped current-ticket API. It displays Hospital's queue order, supports a specific passed ticket's recovery, and uses the existing eligible doctor lookup and managed encounter actions. Select the room ticket's skip action and confirm with a reason when the patient chooses to skip before care begins.
 
 The isolated FE 2 browser demo selects the priority reception lane and the `SERVICE` (non-BHYT) payment category. The effective synthetic `SERVICE` rate is 44,000 VND per room, so Hospital quotes 88,000 VND for two rooms. The browser checks the quote from Hospital. The application has no fixed demo tariff.
 
@@ -59,7 +59,7 @@ Use the Hospital revision that includes `patientName` on managed assignments and
 
 - `/workspaces/cashier#payments` uses the existing exact MRN lookup. Select settlement review to see the original room allocations, ancillary charges and deposits, and the resulting balance. Follow the clinical blockers or supply a reason for an eligible administrative closure. When Hospital requires movement confirmation, confirm after the actual collection or refund. A stale review reloads the breakdown and clears the movement confirmation.
 - `/workspaces/pharmacy#prescriptions` finds settled visits by exact MRN. Select a current signed prescription to review all quantities and prices. Confirm after collecting the quoted payment. Each purchase covers one complete prescription. Staff can read a posted receipt or end the visit at the pharmacy without a purchase.
-- If a confirmation response is uncertain, keep the workspace open to read back the outcome or resend the original request under the same staff session. The open workspace retains the request ID, review token, and confirmation fields for that retry. The cashier lookup lists open visits. Pharmacy lookup also lists eligible settled visits with dispensed prescriptions.
+- If a confirmation response is uncertain, use readback or resend the original request from the open workspace under the same staff session. The open workspace retains the request ID, review token, and confirmation fields for that retry. After reopening Cashier, select **Lượt đã quyết toán** and search by exact MRN to open the recorded result. Pharmacy lookup also lists eligible settled visits with dispensed prescriptions.
 
 See the [cashier settlement](../springboot-hospital-api/docs/API15-CASHIER-SETTLEMENT.md) and [pharmacy purchase](../springboot-hospital-api/docs/API16-PHARMACY-PURCHASE.md) contracts.
 

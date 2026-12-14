@@ -27,14 +27,19 @@ const lookup = z.object({
   nextCursor: id.nullish(),
 });
 
-export async function findCashierVisits(input: unknown) {
+export async function findCashierVisits(
+  input: unknown,
+  scope: unknown = 'open',
+) {
   return authorized('payments', (bearer) => {
     const medicalRecordNumber = mrn.parse(input);
+    const settled = z.enum(['open', 'settled']).parse(scope) === 'settled';
 
     return collectPages((after?: string) =>
       gateway(routes.cashierLookup, lookup, {
         bearer,
         body: { medicalRecordNumber, after },
+        query: settled ? new URLSearchParams({ settled: 'true' }) : undefined,
       }),
     );
   });

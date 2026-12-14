@@ -123,6 +123,10 @@ export const outpatientRoutes = {
     method: 'POST',
     path: `${outpatient}/room-encounters/${id}/arrival`,
   }),
+  skipRoom: (id: string) => ({
+    method: 'POST',
+    path: `${outpatient}/room-encounters/${id}/skip`,
+  }),
 } as const;
 
 const pharmacy = `${outpatient}/pharmacy/visits`;
