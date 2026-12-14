@@ -20,6 +20,7 @@ import {
   readRoomQueue,
   recordRoomArrival,
   roomCommand,
+  skipUnstartedRoom,
 } from './room-actions';
 
 import {
@@ -31,6 +32,47 @@ import {
 } from './work-controls';
 
 type Queue = NonNullable<Awaited<ReturnType<typeof readRoomQueue>>['data']>;
+
+function SkipRoomForm({
+  ticket,
+  disabled,
+  onSkip,
+}: {
+  ticket: RoomTicket;
+  disabled: boolean;
+  onSkip: (ticket: RoomTicket, reason: FormDataEntryValue | null) => void;
+}) {
+  return (
+    <details>
+      <summary>Bỏ phòng cho số {ticket.number}</summary>
+
+      <form
+        className={formStyle}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const reason = new FormData(event.currentTarget).get('reason');
+
+          onSkip(ticket, reason);
+        }}
+      >
+        <label className={fieldStyle}>
+          Lý do bỏ phòng
+          <textarea
+            className={inputStyle}
+            name="reason"
+            maxLength={500}
+            required
+            disabled={disabled}
+          />
+        </label>
+
+        <button className={buttonStyles.secondary} disabled={disabled}>
+          Xác nhận bỏ phòng
+        </button>
+      </form>
+    </details>
+  );
+}
 
 export function RoomWorkbench() {
   const [rooms, setRooms] = useState<Room[]>();
@@ -129,6 +171,30 @@ export function RoomWorkbench() {
     );
   }
 
+  function skipRoom(ticket: RoomTicket, reason: FormDataEntryValue | null) {
+    run(
+      async () => {
+        setMessage(undefined);
+
+        const result = await skipUnstartedRoom({
+          encounterId: ticket.encounterId,
+          reason,
+        });
+
+        await loadQueue(roomId);
+
+        if (result.error) {
+          return setError(result.error);
+        }
+
+        if (result.data.status === 'skipped') {
+          setMessage('Đã bỏ phòng cho số ' + ticket.number + '.');
+        }
+      },
+      () => setQueue(undefined),
+    );
+  }
+
   function loadDoctors() {
     run(async () => {
       const result = await eligibleDoctors();
@@ -158,6 +224,13 @@ export function RoomWorkbench() {
     encounter &&
     ['scheduled', 'arrived', 'in_progress'].includes(encounter.status);
 
+  const canSkipCurrent =
+    encounter &&
+    !encounter.startedAt &&
+    !encounter.resolvedAt &&
+    (encounter.status === 'scheduled' || encounter.status === 'arrived');
+
+  const skipDisabled = pending || !!retryCall;
   const assignedDoctor = doctors?.find(({ id }) => id === encounter?.doctorId);
   const doctorAssignment = encounter?.doctorId
     ? assignedDoctor
@@ -378,6 +451,14 @@ export function RoomWorkbench() {
                   </>
                 )}
 
+                {canSkipCurrent && (
+                  <SkipRoomForm
+                    ticket={current}
+                    disabled={skipDisabled}
+                    onSkip={skipRoom}
+                  />
+                )}
+
                 {!encounter && (
                   <p>
                     Chưa đồng bộ trạng thái lượt khám. Hãy tải lại hàng đợi.
@@ -409,6 +490,11 @@ export function RoomWorkbench() {
                   {waiting.map((ticket) => (
                     <li className="py-1" key={ticket.id}>
                       Số phòng <strong>{ticket.number}</strong>
+                      <SkipRoomForm
+                        ticket={ticket}
+                        disabled={skipDisabled}
+                        onSkip={skipRoom}
+                      />
                     </li>
                   ))}
                 </ol>
@@ -442,6 +528,12 @@ export function RoomWorkbench() {
                       >
                         Gọi lại số {ticket.number}
                       </button>
+
+                      <SkipRoomForm
+                        ticket={ticket}
+                        disabled={skipDisabled}
+                        onSkip={skipRoom}
+                      />
                     </li>
                   ))}
                 </ul>
