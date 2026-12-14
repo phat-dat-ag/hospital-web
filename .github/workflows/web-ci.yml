@@ -43,5 +43,8 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Simulate a failing check
+        run: exit 1
+
       - name: Build
         run: npm run build
