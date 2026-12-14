@@ -14,11 +14,12 @@ const roleLabels: Record<Role, string> = {
 
 export async function AccountPage() {
   const { identity } = await requireSession();
-  const { access, issues } = await getWorkspaceAccess();
+  const { access, issues, patientUnlinked } = await getWorkspaceAccess();
   const permissionIssues = [...new Set(Object.values(issues))];
-  const noWorkspaceMessage =
-    identity.role === roles.patient
-      ? 'Cổng người bệnh đang được chuẩn bị.'
+  const noWorkspaceMessage = patientUnlinked
+    ? 'Tài khoản chưa được liên kết với hồ sơ người bệnh. Vui lòng liên hệ bộ phận tiếp đón của bệnh viện để được hỗ trợ.'
+    : identity.role === roles.patient
+      ? 'Tài khoản chưa có quyền vào cổng người bệnh. Vui lòng liên hệ bệnh viện để được hỗ trợ.'
       : 'Nếu bạn là nhân viên bệnh viện, hãy liên hệ quản trị viên để được xét duyệt và cấp quyền phù hợp.';
 
   return (
