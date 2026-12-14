@@ -8,7 +8,7 @@ import {
   roles,
 } from '../src/features/workspaces/policy.ts';
 
-test('basic and patient roles land on the shared account page', () => {
+test('basic accounts and patients without a chart grant land on Account', () => {
   for (const role of [roles.user, roles.patient]) {
     const access = resolveWorkspaces(role, {
       doctorProfile: true,
@@ -17,6 +17,26 @@ test('basic and patient roles land on the shared account page', () => {
 
     assert.equal(defaultDestination(access), '/account');
     assert.equal(findWorkspace(access, 'patient'), undefined);
+  }
+});
+
+test('only a linked patient can land on or open the Patient Portal', () => {
+  const patient = resolveWorkspaces(roles.patient, { patientProfile: true });
+
+  assert.equal(defaultDestination(patient), '/workspaces/patient');
+  assert.deepEqual(findWorkspace(patient, 'patient')?.sections, [
+    'profile',
+    'history',
+  ]);
+
+  for (const role of [roles.user, roles.staff, roles.doctor, roles.admin]) {
+    assert.equal(
+      findWorkspace(
+        resolveWorkspaces(role, { patientProfile: true }),
+        'patient',
+      ),
+      undefined,
+    );
   }
 });
 

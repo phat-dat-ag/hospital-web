@@ -29,10 +29,14 @@ User registration creates an active `USER` account with basic access. Selecting 
 | Ancillary Services              | User `STAFF` and at least one active Hospital `GET /ancillary/service-grants` result.                                                   | Enabled with a grant. `canVerify` applies per service, and Hospital requires a distinct verifier. |
 | Cashier                         | User `STAFF` and `cashier: true` from Hospital `GET /workspace-grants`.                                                                 | Enabled with an active cashier assignment.                                                        |
 | Pharmacy                        | User `STAFF` and `pharmacy: true` from Hospital `GET /workspace-grants`.                                                                | Enabled with an active pharmacy assignment.                                                       |
-| Patient Portal                  | User defines `PATIENT`. Hospital has no authenticated ownership lookup or own-records/history endpoint.                                 | Gated pending ownership support.                                                                  |
+| Patient Portal                  | User `PATIENT` and a successful Hospital `GET /patient-portal/profile` under `/api/v1/hospital` with the caller's bearer.               | View the linked chart and paginated visit summaries. An unlinked patient goes to Account.         |
 | Administration                  | Explicit User `ADMIN` role with active account checks in User and Hospital.                                                             | Review accounts, activate staff, manage operational access and link existing doctor profiles.     |
 
 Staff land on their first confirmed specialized workspace, with Cashier first, followed by Pharmacy and Ancillary Services. Reception is the staff fallback. The switcher lists all confirmed workspaces. Doctor and Administration use their respective landing pages. Accounts without a verified workspace go to shared Account. The same server policy controls workspace guards, navigation, and sections. An unavailable Hospital lookup hides the affected grants and displays a support reference while keeping independently confirmed access. See [API and session integration](docs/api-auth.md) for cookie and refresh behavior and backend deactivation limits.
+
+## Patient Portal
+
+The read-only Patient Portal is available at `/workspaces/patient`. It shows the linked patient profile and visit history. Open a visit from the list to see its room statuses and the signed overall conclusion when available. See the [Patient Portal API](../springboot-hospital-api/docs/API18-PATIENT-PORTAL.md) for access rules and clinical state semantics.
 
 ## Outpatient intake and payment
 

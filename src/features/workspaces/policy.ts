@@ -68,6 +68,10 @@ export const workspaces = {
     title: 'Cổng người bệnh',
     description: 'Xem hồ sơ và lịch sử khám thuộc tài khoản người bệnh.',
     sections: {
+      profile: {
+        title: 'Hồ sơ người bệnh',
+        description: 'Thông tin cơ bản trong hồ sơ của bạn.',
+      },
       history: {
         title: 'Lịch sử khám',
         description: 'Theo dõi các lượt khám của chính mình.',
@@ -88,6 +92,7 @@ export const workspaces = {
 
 export type WorkspaceId = keyof typeof workspaces;
 type WorkspaceGrants = {
+  patientProfile?: boolean;
   doctorProfile?: boolean;
   roomCoordination?: boolean;
   cashier?: boolean;
@@ -114,6 +119,10 @@ export function resolveWorkspaces(
 
   if (role === roles.doctor && grants.doctorProfile) {
     return [{ id: 'doctor', sections: ['assignments'] }];
+  }
+
+  if (role === roles.patient && grants.patientProfile) {
+    return [{ id: 'patient', sections: ['profile', 'history'] }];
   }
 
   if (role !== roles.staff) {
